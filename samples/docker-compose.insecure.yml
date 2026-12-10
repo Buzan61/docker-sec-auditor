@@ -1,0 +1,20 @@
+# Intentionally insecure Docker Compose fixture for testing & educational demonstration.
+services:
+  web:
+    image: nginx:1.27-alpine
+    privileged: true
+    network_mode: host
+    pid: host
+    ipc: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      APP_ENV: production
+      ADMIN_PASSWORD: example_not_real_password
+      API_SECRET_KEY: dummy_api_secret_fixture
+
+  worker:
+    image: python:3.12-slim
+    environment:
+      - WORKER_TOKEN=dummy_worker_token_fixture
+      - LOG_LEVEL=info

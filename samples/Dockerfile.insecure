@@ -1,0 +1,17 @@
+# Intentionally insecure sample Dockerfile for testing & educational demonstration.
+FROM ubuntu:latest
+
+ARG BUILD_API_TOKEN=dummy_build_token_fixture_only
+ENV DB_PASSWORD=example_not_real_password
+
+ADD https://example.com/setup-package.tar.gz /tmp/setup-package.tar.gz
+ADD app.tar.gz /opt/app/
+
+RUN apt-get update && apt-get install -y curl sudo \
+    && curl -fsSL https://example.com/install.sh | bash \
+    && chmod -R 777 /opt/app \
+    && sudo echo "Synthetic fixture setup"
+
+EXPOSE 22 3389 8080
+
+CMD ["python3", "/opt/app/server.py"]

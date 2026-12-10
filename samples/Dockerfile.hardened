@@ -1,0 +1,30 @@
+# Hardened multi-stage sample Dockerfile aligned with CIS Docker Benchmark.
+FROM python:3.12-slim-bookworm AS builder
+
+WORKDIR /build
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+FROM python:3.12-slim-bookworm@sha256:9c1d9b73d3d4a1b7c8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f901234567890 AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    APP_PORT=8080
+
+RUN groupadd --system appgroup \
+    && useradd --system --gid appgroup --create-home appuser
+
+WORKDIR /app
+
+COPY --from=builder /install /usr/local
+COPY --chown=appuser:appgroup src/ /app/src/
+
+USER appuser
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')" || exit 1
+
+CMD ["python", "-m", "app"]
